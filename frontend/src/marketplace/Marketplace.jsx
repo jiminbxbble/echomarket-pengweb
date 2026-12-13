@@ -30,15 +30,6 @@ export default function Marketplace() {
   const [cari, setCari] = useState('')
   const [kategoriAktif, setKategoriAktif] = useState('')
   const [sisa, setSisa] = useState(2 * 3600 + 40 * 60 + 55)
-  const [botBuka, setBotBuka] = useState(false)
-  const [botInput, setBotInput] = useState('')
-  const [botLoading, setBotLoading] = useState(false)
-  const [botPesan, setBotPesan] = useState([
-    {
-      role: 'assistant',
-      content: 'Hai! Aku Echobot. Mau cari barang daur ulang apa hari ini?',
-    },
-  ])
 
   // Ambil data dari Backend REST API (fallback ke /data/marketplace.json jika server belum jalan)
   async function muatData() {
@@ -69,35 +60,6 @@ export default function Marketplace() {
         console.error(err)
         setStatus('gagal')
       }
-    }
-  }
-
-  async function kirimBot(e) {
-    e.preventDefault()
-    const teks = botInput.trim()
-    if (!teks || botLoading) return
-
-    const riwayatBaru = [...botPesan, { role: 'user', content: teks }]
-    setBotPesan(riwayatBaru)
-    setBotInput('')
-    setBotLoading(true)
-
-    try {
-      const res = await api.post('/ai/chat', {
-        message: teks,
-        history: botPesan.slice(-6),
-      })
-      setBotPesan([...riwayatBaru, { role: 'assistant', content: res.reply }])
-    } catch {
-      setBotPesan([
-        ...riwayatBaru,
-        {
-          role: 'assistant',
-          content: 'Maaf, EchoBot sedang tidak dapat terhubung ke server.',
-        },
-      ])
-    } finally {
-      setBotLoading(false)
     }
   }
 
@@ -267,49 +229,6 @@ export default function Marketplace() {
           )}
         </section>
       </main>
-
-      {/* ===== Echobot (chatbot AI) ===== */}
-      {botBuka && (
-        <div className="mp-bot-chat" role="dialog" aria-label="Echobot" style={{ width: 320, maxWidth: '90vw' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <b>Echobot AI</b>
-            <button className="mp-link" onClick={() => setBotBuka(false)}>Tutup</button>
-          </div>
-          <div style={{ maxHeight: 220, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10 }}>
-            {botPesan.map((m, idx) => (
-              <div
-                key={idx}
-                style={{
-                  alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                  background: m.role === 'user' ? '#2e7d32' : '#f1f5f2',
-                  color: m.role === 'user' ? '#fff' : '#222',
-                  padding: '8px 10px',
-                  borderRadius: 10,
-                  fontSize: 13,
-                  whiteSpace: 'pre-wrap',
-                  maxWidth: '88%',
-                }}
-              >
-                {m.content}
-              </div>
-            ))}
-            {botLoading && <p style={{ fontSize: 12, color: '#666', margin: 0 }}>Echobot sedang mengetik...</p>}
-          </div>
-          <form onSubmit={kirimBot} style={{ display: 'flex', gap: 6 }}>
-            <input
-              type="text"
-              value={botInput}
-              onChange={(e) => setBotInput(e.target.value)}
-              placeholder="Tanya produk daur ulang..."
-              style={{ flex: 1, padding: '6px 10px', borderRadius: 8, border: '1px solid #ccc', fontSize: 13 }}
-            />
-            <button type="submit" className="mp-btn" disabled={botLoading}>Kirim</button>
-          </form>
-        </div>
-      )}
-      <button className="mp-bot" onClick={() => setBotBuka(!botBuka)} aria-label="Buka Echobot">
-        <img src="/img/echobot.png" alt="" />
-      </button>
     </div>
   )
 }

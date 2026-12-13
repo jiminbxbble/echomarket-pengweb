@@ -11,6 +11,7 @@ import LupaPassword from './auth/lupa-password/LupaPassword'
 import BuyPage from './produk/BuyPage'
 import PaymentPage from './pembayaran/PaymentPage'
 import Marketplace from './marketplace/Marketplace'
+import EchoBot from './components/EchoBot'
 
 // Saat pindah halaman: scroll ke #bagian kalau ada (misal /#gabung), kalau tidak ke paling atas
 function ScrollOtomatis() {
@@ -44,6 +45,7 @@ export default function App() {
       <Route path="/pembayaran" element={<PaymentPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <EchoBot />
     </>
   )
 }

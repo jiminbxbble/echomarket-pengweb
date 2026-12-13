@@ -1,0 +1,240 @@
+/* Global EchoBot AI Shopping Assistant (solid editorial style, tanpa gradient) */
+.eb-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  width: 60px;
+  height: 60px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #1b5e3a;
+  box-shadow: 0 8px 22px rgba(17, 24, 39, 0.22);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.eb-fab:hover {
+  background: #13442a;
+  transform: translateY(-2px);
+}
+
+.eb-fab img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.eb-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  z-index: 60;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(17, 24, 39, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 13px;
+  color: #111827;
+}
+
+.eb-head {
+  background: #1b5e3a;
+  color: #ffffff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eb-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.eb-head-title img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.eb-close {
+  background: none;
+  border: 0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.eb-body {
+  padding: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f9fafb;
+}
+
+.eb-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 92%;
+}
+
+.eb-msg.user {
+  align-self: flex-end;
+}
+
+.eb-msg.assistant {
+  align-self: flex-start;
+}
+
+.eb-bubble {
+  padding: 9px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.eb-msg.user .eb-bubble {
+  background: #1b5e3a;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.eb-msg.assistant .eb-bubble {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+
+.eb-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eb-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.eb-card img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.eb-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.eb-card-name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eb-card-meta {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.eb-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.eb-btn-sm {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eb-btn-sm.primary {
+  border-color: #1b5e3a;
+  background: #1b5e3a;
+  color: #ffffff;
+}
+
+.eb-action-btn {
+  align-self: flex-start;
+  border: 0;
+  border-radius: 8px;
+  background: #1b5e3a;
+  color: #ffffff;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eb-action-btn:hover {
+  background: #13442a;
+}
+
+.eb-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.eb-form input {
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  outline: none;
+}
+
+.eb-form input:focus {
+  border-color: #1b5e3a;
+}
+
+.eb-form button {
+  border: 0;
+  border-radius: 8px;
+  background: #1b5e3a;
+  color: #ffffff;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
