@@ -1,18 +1,16 @@
 # Aturan perubahan kode EchoMarket
 
-## 1. Buat branch untuk setiap perubahan
+## 1. Ambil kode terbaru dari `main`
 
-Saat ini versi EchoMarket yang sudah dirilis berasal dari `feat/echobot-assistant`. Selama versi tersebut belum digabung ke `main`, gunakan `feat/echobot-assistant` sebagai dasar branch dan tujuan pull request. Setelah versi itu digabung ke `main`, gunakan `main` untuk keduanya.
+`main` adalah branch produksi EchoMarket. Anggota yang memiliki akses tulis bisa push langsung ke `main`. Setiap push ke branch tersebut memicu GitHub Actions untuk merilis backend dan frontend ke Vercel.
 
-Kerjakan satu fitur atau perbaikan terkait per branch. Contoh berikut memakai nama `fix/tampilan-keranjang`. Ganti nama itu sesuai pekerjaan. Semua perintah dijalankan di **Command Prompt (CMD)** dari folder repositori, kecuali jika langkahnya meminta pindah folder.
+Jalankan perintah ini di **Command Prompt (CMD)** dari folder repo sebelum mulai mengedit. Jika `git status` menunjukkan perubahan lokal yang belum selesai, simpan pekerjaan itu terlebih dahulu.
 
 ```cmd
 git status --short --branch
-git fetch origin
-git switch -c fix/tampilan-keranjang origin/feat/echobot-assistant
+git switch main
+git pull --ff-only origin main
 ```
-
-Pastikan perubahan sebelumnya sudah disimpan sebelum berpindah branch. Setelah `main` menjadi branch dasar tim, ganti `origin/feat/echobot-assistant` pada perintah terakhir dengan `origin/main`.
 
 ## 2. Uji sebelum mengirim perubahan
 
@@ -36,9 +34,9 @@ npm run build
 cd ..
 ```
 
-Jika mengubah schema Prisma, sertakan file migrasi dan uji di database pengembangan. Catat jika rilis perlu menjalankan migrasi di Neon. Simpan kredensial di `.env` lokal atau pengaturan Vercel. Jika menambah variabel, perbarui `.env.example` dengan nama dan nilai contoh.
+Jika mengubah schema Prisma, sertakan file migrasi, uji di database pengembangan, dan koordinasikan migrasi Neon sebelum push. Workflow Vercel tidak menjalankan migrasi database. Simpan kredensial lokal di `.env` dan konfigurasi produksi di Vercel. Jika menambah variabel, perbarui `.env.example` dengan nama dan nilai contoh.
 
-## 3. Commit, push branch sendiri, dan buka PR
+## 3. Commit dan push manual ke `main`
 
 Periksa perubahan, lalu tambahkan file yang berkaitan. Contoh di bawah memakai `frontend/src/main.jsx`. Ganti dengan path file yang benar dan ulangi `git add` untuk file lain yang ingin dimasukkan.
 
@@ -48,24 +46,18 @@ git diff
 git add -- frontend/src/main.jsx
 git diff --cached
 git commit -m "fix: perbaiki tampilan keranjang"
-git push -u origin fix/tampilan-keranjang
+git push origin main
 ```
 
-- **Push dilakukan manual oleh anggota yang mengerjakan perubahan.** Push ke branch sendiri, lalu buka pull request (PR) ke branch dasar di GitHub.
-- Di deskripsi PR, tulis perubahan, hasil pengujian, serta kebutuhan migrasi atau variabel baru bila ada. Untuk perubahan tampilan, sertakan screenshot bagian yang berubah.
-- Minta satu anggota tim meninjau PR. Selesaikan konflik dan temuan review sebelum anggota yang berwenang melakukan merge.
+Jika push ditolak karena anggota lain sudah memperbarui `main`, jalankan `git pull --rebase origin main`. Selesaikan konflik bila ada, uji kembali perubahan yang terdampak, lalu jalankan `git push origin main`. Hindari force-push ke `main`.
 
-## 4. Rilis ke Vercel setelah perubahan digabung
+## 4. Cek auto-deploy di GitHub Actions
 
-Push atau merge ke GitHub belum memperbarui situs publik karena kedua proyek Vercel saat ini dirilis melalui CLI. Anggota yang mengelola deployment merilis commit yang sudah disetujui dari salinan bersih.
+1. Buka [GitHub Actions EchoMarket](https://github.com/jiminbxbble/echomarket-pengweb/actions/workflows/deploy-vercel.yml), lalu pilih run **Deploy EchoMarket to Vercel** dengan commit yang baru di-push ke `main`.
+2. Tunggu **Deploy backend** dan **Deploy frontend** selesai. Workflow merilis backend dan mengecek `/health` sebelum melanjutkan ke frontend.
+3. Jika kedua langkah hijau, buka URL produksi, lalu uji perubahan yang baru dirilis. Jika ada langkah merah, buka log pada langkah tersebut dan kirim link run ke grup tim. Bila langkah backend gagal, workflow melewati frontend.
 
 | Bagian | Folder | Proyek Vercel | Pemeriksaan setelah rilis |
 | --- | --- | --- | --- |
-| Backend | `backend/` | `echomarket-api` | Cek `/health`, Swagger, dan endpoint yang berubah. |
-| Frontend | `frontend/` | `echomarket-web` | Buka URL produksi, uji alur yang berubah, dan refresh rute terkait. |
-
-Jika rilis mencakup perubahan database, terapkan migrasi yang sudah diuji sebelum merilis backend yang membutuhkannya. Untuk perubahan yang kompatibel dengan frontend saat ini, rilis dan periksa backend terlebih dahulu, lalu rilis frontend. Catat hash commit dan hasil pengecekan di PR setelah rilis.
-
-- [Repo GitHub](https://github.com/jiminbxbble/echomarket-pengweb)
-- [EchoMarket](https://echomarket-web.vercel.app)
-- [Swagger](https://echomarket-api.vercel.app/api/docs)
+| Backend | `backend/` | `echomarket-api` | Cek [health check](https://echomarket-api.vercel.app/health), [Swagger](https://echomarket-api.vercel.app/api/docs), dan endpoint yang berubah. |
+| Frontend | `frontend/` | `echomarket-web` | Buka [EchoMarket](https://echomarket-web.vercel.app/), uji alur yang berubah, dan refresh rute terkait. |
