@@ -12,7 +12,7 @@ export class AiController {
   @Post('chat')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Chat dengan EchoBot AI (Groq + konteks produk)' })
+  @ApiOperation({ summary: 'Chat dengan EchoBot AI berdasarkan katalog produk' })
   chat(@Body() dto: ChatRequestDto) {
     return this.ai.chat(dto);
   }
