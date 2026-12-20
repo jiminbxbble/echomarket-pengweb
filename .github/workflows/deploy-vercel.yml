@@ -1,0 +1,66 @@
+name: Deploy EchoMarket to Vercel
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy backend and frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@69.6.0
+
+      - name: Stage the committed application files
+        run: |
+          mkdir -p "$RUNNER_TEMP/echomarket-source"
+          git archive "$GITHUB_SHA" backend frontend \
+            | tar -x -C "$RUNNER_TEMP/echomarket-source"
+
+      - name: Deploy backend
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
+        run: |
+          : "${VERCEL_TOKEN:?Add VERCEL_TOKEN to GitHub Actions secrets}"
+          : "${VERCEL_ORG_ID:?Missing VERCEL_ORG_ID secret}"
+          : "${VERCEL_PROJECT_ID:?Missing VERCEL_BACKEND_PROJECT_ID secret}"
+          vercel deploy --cwd "$RUNNER_TEMP/echomarket-source" --prod --yes \
+            --archive=tgz --meta "sourceCommit=$GITHUB_SHA"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors \
+            --max-time 20 https://echomarket-api.vercel.app/health
+
+      - name: Deploy frontend
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_FRONTEND_PROJECT_ID }}
+        run: |
+          : "${VERCEL_PROJECT_ID:?Missing VERCEL_FRONTEND_PROJECT_ID secret}"
+          vercel deploy --cwd "$RUNNER_TEMP/echomarket-source" --prod --yes \
+            --archive=tgz --meta "sourceCommit=$GITHUB_SHA"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors \
+            --max-time 20 --output /dev/null https://echomarket-web.vercel.app/marketplace
